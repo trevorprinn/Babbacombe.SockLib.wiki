@@ -2,6 +2,8 @@
 
 Messages always contain a header of 2 lines of text (terminated by lf or crlf) in UTF-8 followed by data. The format of the data depends on the message type char.
 
+The entire message packet is wrapped within 2 identical delimiter lines.
+
 ## Header ##
 
 The first character is the message type char. This is one of
