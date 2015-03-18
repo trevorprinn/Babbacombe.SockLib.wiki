@@ -11,6 +11,7 @@ The first character is the message type char. This is one of
 Char|Data format
 ----|------------
 T|UTF-8 Text
+S|Status Message
 U|Unicode Text
 X|XML document
 B|Binary data
@@ -33,12 +34,12 @@ might be a request sent from client 55 to log the message "No errors detected".
 
 The reply might be:
 ```
-T55
+S55
 
 ```
 if the request was successful, or
 ```
-T55
+S55
 FULL Disk full
 ```
 if the log file's disk is full.
@@ -47,7 +48,7 @@ If there is an unhandled exception the server sends back a status of "Exception"
 
 ## Text Data Formats ##
 
-If the message type is T, U or X the data portion contains text in the specified format until the end of the data stream.
+If the message type is T, S, U or X the data portion contains text in the specified format until the end of the data stream.
 
 ## Binary Data Format
 
