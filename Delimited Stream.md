@@ -46,4 +46,6 @@ To cope with this, the `DelimitedStream` class also has `GetOverrun()` and `Push
 
 	outer.PushbackOverrun(inner.GetOverrun());
 
-This should be done just before `inner` is Disposed and, obviously, before the next inner stream is created. `outer` will first send data from this overrun data before reading and buffering any more data from the stream it is wrapping. If there were several more inner streams to be read, overrun data might be pushed back several times, so `PushbackOverrun()` ensures that data is pushed to the start of the buffer it uses for this. 
+This must be done when `inner` is Disposed of and, obviously, before the next inner stream is created. `outer` will first send data from this overrun data before any other data from the stream it is wrapping. If there were several more inner streams to be read, overrun data might be pushed back several times, so `PushbackOverrun()` ensures that data is pushed to the start of the buffer it uses for this.
+
+This pushback mechanism is handled automatically when one `DelimitedStream` is nested within another (the `Dispose` method checks whether the wrapped stream is a `DelimitedStream` and pushes back automatically if it is). The methods are public in case `DelimitedStream` is ever used as part of another stream mechanism. 
