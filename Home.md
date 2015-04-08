@@ -6,6 +6,8 @@ Each transaction consists of a request message sent by the client, and a reply m
 
 The operation is similar to that of a Web client/server, the server serving up data rather than pages. Each client object should be used for only one transaction. Once the reply is received it should be disposed of, and a new client object created to send further messages.
 
+It can also be used to set up a different kind of client/server communication, closer to peer to peer, where messages can be sent between the two asynchronously.
+
 ## Messages
 
 Several different types of message can be sent - each can be used by the client and the server.
@@ -30,44 +32,57 @@ Id|string|Optional unique identifier for the client across transactions.
 
 Each message type has two classes associated with it, one for sending a message, derived from `SendMessage`, and the other for receiving it, derived from `RecMessage`.
 
-The header data in the table above for received messages is stored in a separate `RecMessageHeader` object within the `RecMessage` object.
+The header data in the table above for received messages is stored in a separate `RecMessageHeader` object within the `RecMessage` object, and also exposed as properties of the `RecMessage` object.
 
 The other data in a `SendMessage` or `RecMessage` object depends on the class, which depends on the message type.
 
 If the Id is not specified by the client, the server will supply a unique id in the reply.
 
-## Client side
+## Client Modes
 
-Transactions are always initiated by the client app. A transaction consists of one message being sent by the client, and a reply being received from the server. A `Client` object is used to manage the transaction, and should be used only for one transaction.
+A client can be set to operate in one of two modes, **Transaction** or **Listening**.
+
+In Transaction mode messages are sent from the client to the server, and a reply received from the server synchronously, so that the Transaction call does not return until a reply is received.
+
+In Listening mode, the server and client can send each other messages at any time, without expectation of a reply.
+
+## Client side in Transaction mode
+
+Transactions are always initiated by the client app. A transaction consists of one message being sent by the client, and a reply being received from the server. A `Client` object is used to manage the transaction.
 
 An example of the client code for a simple transaction:
-
-    using (Client c = new Client(hostname, port)) {
-    	var msg = new SendTextMessage("Hello", "This is me");
-		var reply = c.Transaction(msg);
-		MessageBox.Show(((RecTextMessage)reply).Text);
-    }
-    
+```C#
+using (Client c = new Client(hostname, port)) {
+	var msg = new SendTextMessage("Hello", "This is me");
+	var reply = c.Transaction(msg);
+	if (reply is RecStatusMessage) {
+		var status = (RecStatusMessage)reply;
+		MessageBox.Show("Error: " + status.StatusMessage);
+		return;
+	}
+	MessageBox.Show(((RecTextMessage)reply).Text);
+}
+```    
 This sends a text message with the command "Hello" and the text "This is me" to the server. It expects a text message back from the server, and displays it.
 
-## Server side
+## Server side for a Transaction client
 
-The server is started by creating a `Server` object. This listens on the specified port and handles messages as they are received, sending back replies.
+The server is started by creating a `Server` object. This listens on the specified port and handles messages as they are received, sending back replies. If the clients are set to Transaction mode a reply should always be sent, even it it is only signalling an error, otherwise the client will hang waiting for one.
 
 Although in the example the client sends a `SendTextMessage` the server receives it as a `RecTextMessage`. Similarly the `SendTextMessage` the server sends as a reply is received as a `RecTextMessage` by the client.
 
 A example of a simple handler for the client above:
-
-	var server = new Server(port);
-	server.MessageReceived += (object s,Server.MessageReceivedEventArgs e) => {
-		if (e.Message.Header.Command != "Hello") return;
-		var r = new SendTextMessage("Ack");
-		var m = (RecTextMessage)e.Message;
-		r.Text = m.Text == "This is me" ? "I knew that" : "Who are you?";
-		e.Reply = r;
-	};
-
-If the message command is not "Hello" a default blank `SendTextMessage` is returned. (**This may be changed later to return a status message by default**).
+```C#
+var server = new Server(port);
+server.MessageReceived += (object s, Server.MessageReceivedEventArgs e) => {
+	if (e.Message.Header.Command != "Hello") return new StatusMessage("ERR", "Invalid command", "Expected Hello");
+	var r = new SendTextMessage("Ack");
+	var m = (RecTextMessage)e.Message;
+	r.Text = m.Text == "This is me" ? "I knew that" : "Who are you?";
+	e.Reply = r;
+};
+```
+If the message command is not "Hello" a status message is returned.
 
 ## Deriving classes
 
