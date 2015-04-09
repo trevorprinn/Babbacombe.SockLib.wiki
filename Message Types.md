@@ -46,3 +46,7 @@ Text|String
 
 ## Status Messages
 
+## Unicode Messages
+
+The same as Text Messages, but the text is managed as Unicode, rather than UTF-8.
+

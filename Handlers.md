@@ -10,7 +10,7 @@ If the message received is not a Filenames message, or it was and the reply has 
 
 This means that the event handler is likely to contain a large switch statement based on the command sent in the message.
 
-(NB rather than reacting to events, an app could subclass the `Server` and override the `OnFilenamesMessageReceived` an/or `OnMessageReceived` methods). 
+(NB rather than reacting to events, an app could subclass the `Server` and override the `OnFilenamesMessageReceived` and/or `OnMessageReceived` methods). 
 
 ## Using Command Handlers in a Server
 
