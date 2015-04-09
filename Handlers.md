@@ -1,0 +1,86 @@
+# Events and Handlers
+
+A server or client has two ways of managing the receipt of a message. One is to add event handlers (or override the equivalent `On...` methods), and the other is to add a delegate, a command handler, to react to a specific command.
+
+## Using Events in a Server
+
+In the absence of a command handler, a server will first check whether the message is a Filenames message. If it is, it will raise the `FilenamesMessageReceived` event after automatically creating a reply that will send a Multipart message containing the contents of the file names in the request (by calling `RecFilenamesMessage.CreateDefaultMessage()`). An app can handle the event to change the reply, or to set it to null.
+
+If the message received is not a Filenames message, or it was and the reply has been set to null, the server raises a `MessageReceived` event. The app would normally check the command field, and/or the type of message, to create a reply (or take some other action).
+
+This means that the event handler is likely to contain a large switch statement based on the command sent in the message.
+
+(NB rather than reacting to events, an app could subclass the `Server` and override the `OnFilenamesMessageReceived` an/or `OnMessageReceived` methods). 
+
+## Using Command Handlers in a Server
+
+To avoid having to create this switch statement, and to make it clearer what type of message is expected for each command, the app can add a delegate to the `Handlers` property in the `Server`. This property is a `Dictionary` of typed delegates keyed on the Command `string`. If a handler exists for the message the delegate will be called instead of raising any events.   
+
+For example:
+```C#
+...
+	Server server = new Server(9000);
+	server.Handlers.Add("SendHelp", new Func<ServerClient, RecMessage, SendMessage> sendHelp);
+	server.Handlers.Add("Updates", new Func<ServerClient, RecMessage, SendMessage> updatesReceived);
+...
+
+private SendMessage sendHelp(ServerClient sc, RecMessage request) {
+	return new SendTextMessage("Help", "Sorry, you are on your own");
+}
+
+private SendMessage updatesReceived(ServerClient sc, RecMessage message) {
+	var updates = (RecBinaryMessage)message.Stream;
+	// Write the updates into a database, or something
+	...
+	// A client sending this message is assumed to be in Listening mode
+	return null; 
+}
+```
+will automatically respond to "SendHelp" or "Updates" messages without calling `OnMessageReceived` or raising `MessageReceived`. If a command is received that has no handler the events are raised.
+
+If the returned message is `null`, no reply would be sent (often the required reaction when the client is in Listening mode, and is just sending information to the server).
+
+## Using Events in a Client
+
+A client in Transaction mode doesn't get any events on receipt of a message, as the reply message is the return value from the `Transaction()` call.
+
+In Listening mode, a client (without any command handlers) will receive a `MessageReceived` event for each message received from the server.
+
+As with the Server, this is likely to result in a handler that contains a large `switch` statement.
+
+## Using Command Handlers in a Client
+
+The Client has a `Handlers` property that operates in a similar way to that of the Server. The main difference is that the return value from the handler is `void`, as it would be meaningless in Transaction mode, and can be accomplished by sending the message within the handler in Listening mode.
+
+As a listening mode example:
+
+```C#
+...
+	Client client = new Client(...);
+	client.Handlers.Add("Help", new Action<Client, RecMessage>("displayHelp");
+	client.Handlers.Add("UpdateMe", new Action<Client, RecMessage>("sendUpdates");
+...
+private void displayHelp(Client c, RecMessage msg) {
+	var help = ((RecTextMessage)msg).Text;
+	MessageBox.Show(help);
+}
+
+private void sendUpdates(Client c, RecMessage msg) {
+	byte[] data = GetUpdates();
+	var reply = new SendBinaryMessage("Updates", data);
+	c.SendMessage(reply);
+}
+	
+```
+
+Assuming the "Help" message is received from the Server above as the reply to a "SendHelp" message sent in  Transaction mode, the handler will not be called automatically. In Transaction mode the client app should call the `CallHandler` method when the transaction is complete to process the reply.
+
+```C#
+var reply = client.Transaction(new SendTextMessage("SendHelp"));
+if (!client.Handlers.ContainsKey(reply.Command)) {
+	throw new ApplicationException("Didn't expect that reply command:" + reply.Command);
+}
+client.CallHandler(reply);
+```
+
+ 

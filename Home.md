@@ -6,7 +6,7 @@ Each transaction consists of a request message sent by the client, and a reply m
 
 The operation is similar to that of a Web client/server, the server serving up data rather than pages. Each client object should be used for only one transaction. Once the reply is received it should be disposed of, and a new client object created to send further messages.
 
-It can also be used to set up a different kind of client/server communication, closer to peer to peer, where messages can be sent between the two asynchronously.
+It can also be used to set up non-transactional client/server communication, where messages can be sent between the two asynchronously.
 
 ## Messages
 
@@ -84,6 +84,12 @@ server.MessageReceived += (object s, Server.MessageReceivedEventArgs e) => {
 ```
 If the message command is not "Hello" a status message is returned.
 
+## Client side in Listening mode
+
+A client set to run in Listening mode cannot send Transactions. Instead, it sends messages to the server at any point, using its `SendMessage` method, and can receive messages at any time, in which case a `MessageReceived` event is raised (unless a [Handler](Handlers) has been defined for the message). The messages sent and received are not coupled, so a client could send ten times as many messages as it receives, or vice versa.
+
+A server handles the messages from a client in Listening mode in the same way as in Transaction mode, but does not have to set a Reply (if it does, it will be sent to the client).
+
 ## Deriving classes
 
-Classes can be derived from `Client` and `Server` to handle events or add application specific functionality. The same is true of the messages sent, which are themselves derived from `SendMessage`. However, it is not possible to derive new classes from `RecMessage` as the client and server need create and handle these internally.
+Classes can be derived from `Client` and `Server` to handle events or add application specific functionality. The same is true of the messages sent, which are themselves derived from `SendMessage`. However, it is not possible to derive new classes from `RecMessage` as the client and server need to create and handle these internally.
