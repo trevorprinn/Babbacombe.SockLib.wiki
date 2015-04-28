@@ -62,4 +62,4 @@ By default the server will send the requested files using Multipart format. The 
 
 ## Multipart Data Format
 
-If the message type is M the data portion is in http multipart format, as defined for `enc-type="multipart/form-data"` forms. It is up to the client or server app receiving this message to handle the data and/or files that are sent.
+If the message type is M the data portion is in http multipart format, similar to that defined for `enc-type="multipart/form-data"` forms. It differs in that each part is separately delimited, whereas the web standard uses the same delimiter for each part. It is up to the client or server app receiving this message to handle the data and/or files that are sent, by creating a `MultipartManager` object.

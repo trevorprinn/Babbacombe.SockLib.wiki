@@ -68,6 +68,20 @@ If a client receives a Filenames message, and wants to use it to send a set of f
 
 Thought needs to be given when constructing a `SendFilenamesMessage` to ensure that the filenames are meaningful on the machine that will be sending the files. Conversions between Windows and Linux filepath conventions are carried out automatically as far as possible.
 
+An example scenario might be:
+1.  Client sends a TextMessage with the command *GetFilenames* and no text.
+2. The server replies with a TextMessage with the command *AvailableFiles* and text listing a set of full server pathnames, last modified dates and a checksum.
+3. The client parses the list, compares the file details with those it has and sends a Filenames message with no command and the file paths it received from the server for the files it needs to update.
+4. The server automatically constructs a Multipart message with the command *FileData* containing the contents of the files and sends it to the client.
+5. The client creates a `MultipartManager` object to write the files to its disk.
+
+Obviously, this would be a hacker's dream, so an application containing a server that allows the default processing should never be connected to the internet.
+
+## Multipart Messages
+
+Multipart messages allow multiple items of data to be sent in a single message. The items can be named text items, binary data or the contents of files.
+
+When file contents are sent and received, streams are used so that entire file contents do not need to be assembled in memory. When binary data is sent and received, it can be managed as a stream or as an array of bytes, depending on convenience and the amount of data.
 
 
-  
+

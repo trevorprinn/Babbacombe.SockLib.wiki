@@ -4,7 +4,7 @@ Socklib is a .net 4.5 dll that manages data and file transfer transactions betwe
 
 Each transaction consists of a request message sent by the client, and a reply message sent back from the server.
 
-The operation is similar to that of a Web client/server, the server serving up data rather than pages. Each client object should be used for only one transaction. Once the reply is received it should be disposed of, and a new client object created to send further messages.
+The operation is similar to that of a Web client/server, the server serving up data rather than pages.
 
 It can also be used to set up non-transactional client/server communication, where messages can be sent between the two asynchronously.
 

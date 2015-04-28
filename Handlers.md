@@ -4,7 +4,7 @@ A server or client has two ways of managing the receipt of a message. One is to 
 
 ## Using Events in a Server
 
-In the absence of a command handler, a server will first check whether the message is a Filenames message. If it is, it will raise the `FilenamesMessageReceived` event after automatically creating a reply that will send a Multipart message containing the contents of the file names in the request (by calling `RecFilenamesMessage.CreateDefaultMessage()`). An app can handle the event to change the reply, or to set it to null.
+In the absence of a command handler, a server will first check whether the message is a Filenames message. If it is, it will raise the `FilenamesMessageReceived` event after automatically creating a reply that will send a Multipart message containing the contents of the files named in the request (by calling `RecFilenamesMessage.CreateDefaultMessage()`). An app can handle the event to change the reply, or to set it to null.
 
 If the message received is not a Filenames message, or it was and the reply has been set to null, the server raises a `MessageReceived` event. The app would normally check the command field, and/or the type of message, to create a reply (or take some other action).
 
