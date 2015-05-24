@@ -44,6 +44,8 @@ Property|Type
 --------|----
 Text|String
 
+To send a bare command, with no data, just create a `SendTextMessage` without any text, e.g. `new SendTextMessage("QuickMarch")`.
+
 ## Status Messages
 
 ## Unicode Messages
@@ -56,26 +58,27 @@ The same as Text Messages, but there is an extra property, `Document`, that allo
 
 ## Binary Messages
 
-These are used to send and receive binary data in a message. The data can be set and retrieved in one of two ways, either by using the `Data` property, or the `Stream` property. `Data` allows a byte array to be set or retrieved, and `Stream` is available for larger amounts of data that shouldn't be stored in memory in their entirety.
+These are used to send and receive binary data in a message. The data can be set and retrieved in one of two ways, either by using the `Data` property, or the `Stream` property. `Data` allows a byte array to be set or retrieved, and `Stream` is available for larger amounts of data that shouldn't be stored in memory in their entirety. The message receiver does not have to handle the data in the same way as the sender (a sender could use the `Data` property and the receiver treat it as a Stream, for example).
 
 ## Filenames Messages
 
 These are used to send a list of filenames, and when received by a server, to automatically send the files to the client as a Multipart Message.
 
-A server might send out a filenames message to a client to provide a list of files available for download, for example. The client may then send back another filenames message with the files it requires, which the server will automatically service. An app can handle the server's `FilenamesMessageReceived` event to modify the action that is carried out, and prevent the files being sent automatically.
+A server might send out a Filenames message to a client to provide a list of files available for download, for example. The client may then send back another filenames message with the files it requires, which the server will automatically service. An app can handle the server's `FilenamesMessageReceived` event to modify the action that is carried out, and prevent the files being sent automatically.
 
 If a client receives a Filenames message, and wants to use it to send a set of files to the server, it can call `RecFilenamesMessage.GetDefaultMessage()` on the message it receives to construct a `SendMultipartMessage` that will send them.
 
 Thought needs to be given when constructing a `SendFilenamesMessage` to ensure that the filenames are meaningful on the machine that will be sending the files. Conversions between Windows and Linux filepath conventions are carried out automatically as far as possible.
 
 An example scenario might be:
+
 1.  Client sends a TextMessage with the command *GetFilenames* and no text.
-2. The server replies with a TextMessage with the command *AvailableFiles* and text listing a set of full server pathnames, last modified dates and a checksum.
+2. The server replies with a TextMessage with the command *AvailableFiles* and csv text listing a set of full server pathnames, last modified dates and a checksum.
 3. The client parses the list, compares the file details with those it has and sends a Filenames message with no command and the file paths it received from the server for the files it needs to update.
 4. The server automatically constructs a Multipart message with the command *FileData* containing the contents of the files and sends it to the client.
 5. The client creates a `MultipartManager` object to write the files to its disk.
 
-Obviously, this would be a hacker's dream, so an application containing a server that allows the default processing should never be connected to the internet.
+Obviously, this would be a hacker's dream, so an application containing a server that allows the default processing should never be connected to the internet (in fact, for any reasonable level of safety you should never connect a SockLib server port directly to the internet - use a VPN if remote access is required).
 
 ## Multipart Messages
 
