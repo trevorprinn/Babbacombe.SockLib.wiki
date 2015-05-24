@@ -1,12 +1,10 @@
 # SockLib
 
-Socklib is a .net 4.5 dll that manages data and file transfer transactions between a client and a server. The library is used at both the server and client side.
+Socklib is a .net 4.5 dll that manages data and file transfer transactions between a client and a server. The library is used at both the server and client side. There is also a Xamarin/Android build that allows an Android device to act as either the client or server.
 
-Each transaction consists of a request message sent by the client, and a reply message sent back from the server.
+In Transaction mode, each transaction consists of a request message sent by the client, and a reply message sent back from the server. This operation is similar to that of an Ajax transaction between a Web client and server.
 
-The operation is similar to that of a Web client/server, the server serving up data rather than pages.
-
-It can also be used to set up non-transactional client/server communication, where messages can be sent between the two asynchronously.
+The library can also be used to set up non-transactional client/server communication, where messages can be sent between the two asynchronously.
 
 ## Messages
 
@@ -30,13 +28,15 @@ Type|MessageTypes enum|The type of message.
 Command|string|Optional command to identify the action the other end should take.
 Id|string|Optional unique identifier for the client across transactions.
 
+The values used for the Command field are application specific, and mean nothing to the base client and server classes.
+
 Each message type has two classes associated with it, one for sending a message, derived from `SendMessage`, and the other for receiving it, derived from `RecMessage`.
 
 The header data in the table above for received messages is stored in a separate `RecMessageHeader` object within the `RecMessage` object, and also exposed as properties of the `RecMessage` object.
 
 The other data in a `SendMessage` or `RecMessage` object depends on the class, which depends on the message type.
 
-If the Id is not specified by the client, the server will supply a unique id in the reply.
+If the Id is not specified by the client, the server will supply a unique id in the reply. **The Id field probably doesn't serve any useful purpose, and may be removed in later releases.**
 
 ## Client Modes
 
@@ -93,3 +93,5 @@ A server handles the messages from a client in Listening mode in the same way as
 ## Deriving classes
 
 Classes can be derived from `Client` and `Server` to handle events or add application specific functionality. The same is true of the messages sent, which are themselves derived from `SendMessage`. However, it is not possible to derive new classes from `RecMessage` as the client and server need to create and handle these internally.
+
+At the Server side a `ServerClient` object is created to manage each client currently connected to the server. This can be overridden by creating an instance of a derived class when the client first connects. A server could use this to store state information for and about the client (similar to a session object within a webserver).
