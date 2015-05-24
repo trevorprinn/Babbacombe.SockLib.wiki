@@ -19,7 +19,7 @@ A `DelimitedStream` can cope with either `crlf` or `lf` line termination.
 
 The stream has a `ReadLine()` method that allows it to be used as a text stream, but also `Read()` and `ReadByte()` methods that allow it to be used for binary data. It is possible to read several lines as text from the start of the stream, then switch to reading binary.
 
-The terminating delimiter can have data on the line after the delimiter itself. This is to cope with the final terminator in a web browser's Multipart encoded stream, which can include 2 extra dashes.
+The terminating delimiter can have data on the line after the delimiter itself, which will be ignored.
 
 ## Nesting Delimited Streams 
 
