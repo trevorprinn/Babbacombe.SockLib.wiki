@@ -2,9 +2,11 @@
 
 A server or client has two ways of managing the receipt of a message. One is to add event handlers (or override the equivalent `On...` methods), and the other is to add a delegate, a command handler, to react to a specific command.
 
+Normally, it is much easier to create handlers than respond to the events. It also makes for cleaner code.
+
 ## Using Events in a Server
 
-In the absence of a command handler, a server will first check whether the message is a Filenames message. If it is, it will raise the `FilenamesMessageReceived` event after automatically creating a reply that will send a Multipart message containing the contents of the files named in the request (by calling `RecFilenamesMessage.CreateDefaultMessage()`). An app can handle the event to change the reply, or to set it to null.
+In the absence of a command handler, a server will first check whether the message is a Filenames message. If it is, it will raise the `FilenamesMessageReceived` event after automatically creating a reply that will send a Multipart message containing the contents of the files named in the request (by calling `RecFilenamesMessage.CreateDefaultMessage()`). An app can handle the event to change the reply, or to set it to null (a server should only do the latter if it knows the client is in Listening mode).
 
 If the message received is not a Filenames message, or it was and the reply has been set to null, the server raises a `MessageReceived` event. The app would normally check the command field, and/or the type of message, to create a reply (or take some other action).
 
