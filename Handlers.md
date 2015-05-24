@@ -22,8 +22,8 @@ For example:
 ```C#
 ...
 	Server server = new Server(9000);
-	server.Handlers.Add("SendHelp", new Func<ServerClient, RecMessage, SendMessage> sendHelp);
-	server.Handlers.Add("Updates", new Func<ServerClient, RecMessage, SendMessage> updatesReceived);
+	server.Handlers.Add("SendHelp", sendHelp);
+	server.Handlers.Add("Updates", updatesReceived);
 ...
 
 private SendMessage sendHelp(ServerClient sc, RecMessage request) {
@@ -59,8 +59,8 @@ As a listening mode example:
 ```C#
 ...
 	Client client = new Client(...);
-	client.Handlers.Add("Help", new Action<Client, RecMessage>("displayHelp");
-	client.Handlers.Add("UpdateMe", new Action<Client, RecMessage>("sendUpdates");
+	client.Handlers.Add("Help", displayHelp);
+	client.Handlers.Add("UpdateMe", sendUpdates);
 ...
 private void displayHelp(Client c, RecMessage msg) {
 	var help = ((RecTextMessage)msg).Text;
@@ -74,8 +74,9 @@ private void sendUpdates(Client c, RecMessage msg) {
 }
 	
 ```
+Note that, unlike the server handlers, client handlers do not return a message to be sent. If a client in Listening mode should wish to send a message back to the server it can call `SendMessage()` within the handler.
 
-Assuming the "Help" message is received from the Server above as the reply to a "SendHelp" message sent in  Transaction mode, the handler will not be called automatically. In Transaction mode the client app should call the `CallHandler` method when the transaction is complete to process the reply.
+Assuming the "Help" message is received from the Server above as the reply to a "SendHelp" message sent in  Transaction mode, the handler will not be called automatically (**this will probably be changed by the addition of an `AutoHandle` property in a later release!!**). In Transaction mode the client app should call the `CallHandler` method when the transaction is complete to process the reply.
 
 ```C#
 var reply = client.Transaction(new SendTextMessage("SendHelp"));
