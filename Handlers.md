@@ -58,7 +58,7 @@ As a listening mode example:
 
 ```C#
 ...
-	Client client = new Client(...);
+	Client client = new Client(..., Client.Modes.Listening);
 	client.Handlers.Add("Help", displayHelp);
 	client.Handlers.Add("UpdateMe", sendUpdates);
 ...
