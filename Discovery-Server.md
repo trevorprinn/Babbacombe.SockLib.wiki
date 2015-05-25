@@ -2,7 +2,7 @@
 
 The library includes a couple of classes, `DiscoverServer` and `DiscoverClient`, that can be used to help a client find a server on the LAN without the server needing to have a fixed IP address. Both ends do need to know a UDP port number that us being used for the discovery service.
 
-The `DiscoverClient` broadcasts a UDP packet to the entire LAB containing the name of the service and, if the name matches, the `DiscoverServer` replies with the service name and the port number the service is on. The client obtains the IP Address from the reply's end point.
+The `DiscoverClient` broadcasts a UDP packet to the entire LAN containing the name of the service and, if the name matches, the `DiscoverServer` replies with the service name and the port number the service is on. The client obtains the IP Address from the reply's end point.
 
 At the server end, just creating a `DiscoverServer` object is sufficient. At the client end, sending a single request is sufficient. As an example, the server end of the MobileDMX app running on an Android tablet has:
 ```C#
