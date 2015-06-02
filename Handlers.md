@@ -76,7 +76,7 @@ private void sendUpdates(Client c, RecMessage msg) {
 ```
 Note that, unlike the server handlers, client handlers do not return a message to be sent. If a client in Listening mode should wish to send a message back to the server it can call `SendMessage()` within the handler.
 
-In Transaction mode a client will not, by default, call any handlers. One way to call a handler in this modeis to call the `CallHandler()` method after the `Transaction()` call, passing in the reply recieved from the server, for example:
+In Transaction mode a client will not, by default, call any handlers. One way to call a handler in this mode is to call the `CallHandler()` method after the `Transaction()` call, passing in the reply received from the server, for example:
 
 ```C#
 var reply = client.Transaction(new SendTextMessage("SendHelp"));
