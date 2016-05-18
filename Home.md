@@ -1,10 +1,10 @@
 # SockLib
 
-Socklib is a .net 4.5 dll that manages data and file transfer transactions between a client and a server. The library is used at both the server and client side. There is also a Xamarin/Android build that allows an Android device to act as either the client or server.
+Socklib is a .net 4.5 dll that manages data and file transfer transactions between a client and a server. The library is used at both the server and client side. There is also a Xamarin/Android build that allows an Android device to act as either the client or server. An iOS version will also be released soon.
 
 In Transaction mode, each transaction consists of a request message sent by the client, and a reply message sent back from the server. This operation is similar to that of an Ajax transaction between a Web client and server.
 
-The library can also be used to set up non-transactional client/server communication, where messages can be sent between the two asynchronously.
+The library can also be used to set up non-transactional client/server communication (Listening mode), where messages can be sent between the two asynchronously.
 
 ## Messages
 
@@ -19,6 +19,8 @@ Xml|Sending an XML document.
 Binary|Sending binary data.
 Filenames|Sending a list of filenames to be retrieved (automatically by the server).
 Multipart|Sending multiple sets of text, binary and/or file contents.
+
+Custom message types can also be defined.
 
 All messages contain header data with these fields:
 
@@ -36,7 +38,7 @@ The header data in the table above for received messages is stored in a separate
 
 The other data in a `SendMessage` or `RecMessage` object depends on the class, which depends on the message type.
 
-If the Id is not specified by the client, the server will supply a unique id in the reply. **The Id field probably doesn't serve any useful purpose, and may be removed in later releases.**
+If the Id is not specified by the client, the server will supply a unique id in the reply. The Id field provides a similar facility to a Web cookie used to identify a session. For most apps, it will probably not be used.  
 
 ## Client Modes
 
@@ -63,11 +65,11 @@ using (Client c = new Client(hostname, port)) {
 	MessageBox.Show(((RecTextMessage)reply).Text);
 }
 ```    
-This sends a text message with the command "Hello" and the text "This is me" to the server. It expects a text message back from the server, and displays it.
+This sends a text message with the command "Hello" and the text "This is me" to the server. It expects a text message back from the server, and displays it. If there is an untrapped error, the server may send back a `RecStatusMessage`. 
 
 ## Server side for a Transaction client
 
-The server is started by creating a `Server` object. This listens on the specified port and handles messages as they are received, sending back replies. If the clients are set to Transaction mode a reply should always be sent, even it it is only signalling an error, otherwise the client will hang waiting for one.
+The server is started by creating a `Server` object. This listens on the specified port and handles messages as they are received, sending back replies. If the clients are set to Transaction mode a reply should always be sent, even it it is only signalling an error, otherwise the client may hang waiting for one.
 
 Although in the example the client sends a `SendTextMessage` the server receives it as a `RecTextMessage`. Similarly the `SendTextMessage` the server sends as a reply is received as a `RecTextMessage` by the client.
 
@@ -84,6 +86,8 @@ server.MessageReceived += (object s, Server.MessageReceivedEventArgs e) => {
 ```
 If the message command is not "Hello" a status message is returned.
 
+(Generally it is easier to set up [Handlers](Handlers) to manage the receipt of messages, rather than writing a handler for the `MessageReceived` event).
+
 ## Client side in Listening mode
 
 A client set to run in Listening mode cannot send Transactions. Instead, it sends messages to the server at any point, using its `SendMessage` method, and can receive messages at any time, in which case a `MessageReceived` event is raised (unless a [Handler](Handlers) has been defined for the message). The messages sent and received are not coupled, so a client could send ten times as many messages as it receives, or vice versa.
@@ -92,6 +96,6 @@ A server handles the messages from a client in Listening mode in the same way as
 
 ## Deriving classes
 
-Classes can be derived from `Client` and `Server` to handle events or add application specific functionality. The same is true of the messages sent, which are themselves derived from `SendMessage`. However, it is not possible to derive new classes from `RecMessage` as the client and server need to create and handle these internally.
+Classes can be derived from `Client` and `Server` to handle events or add application specific functionality. The same is true of the messages sent, which are themselves derived from `SendMessage`. Custom message types can also be defined by overriding `SendMessage` and `ReceiveMessage` to define a new message type, and registering the new `ReceiveMessage` class.
 
 At the Server side a `ServerClient` object is created to manage each client currently connected to the server. This can be overridden by creating an instance of a derived class when the client first connects. A server could use this to store state information for and about the client (similar to a session object within a webserver).

@@ -23,15 +23,15 @@ For example:
 ...
 	Server server = new Server(9000);
 	server.Handlers.Add("SendHelp", sendHelp);
-	server.Handlers.Add("Updates", updatesReceived);
+	server.Handlers.Add<RecBinaryMessage>("Updates", updatesReceived);
 ...
 
 private SendMessage sendHelp(ServerClient sc, RecMessage request) {
 	return new SendTextMessage("Help", "Sorry, you are on your own");
 }
 
-private SendMessage updatesReceived(ServerClient sc, RecMessage message) {
-	var updates = (RecBinaryMessage)message.Stream;
+private SendMessage updatesReceived(ServerClient sc, RecBinaryMessage message) {
+	var updates = message.Stream;
 	// Write the updates into a database, or something
 	...
 	// A client sending this message is assumed to be in Listening mode
@@ -59,11 +59,11 @@ As a listening mode example:
 ```C#
 ...
 	Client client = new Client(..., Client.Modes.Listening);
-	client.Handlers.Add("Help", displayHelp);
+	client.Handlers.Add<RecTextMessage>("Help", displayHelp);
 	client.Handlers.Add("UpdateMe", sendUpdates);
 ...
-private void displayHelp(Client c, RecMessage msg) {
-	var help = ((RecTextMessage)msg).Text;
+private void displayHelp(Client c, RecTextMessage msg) {
+	var help = msg.Text;
 	MessageBox.Show(help);
 }
 

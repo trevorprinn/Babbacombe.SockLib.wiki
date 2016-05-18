@@ -8,25 +8,27 @@ Send forms are all derived from the abstract class `SendMessage`, and the corres
 
 These base classes both have the properties:
 
-Property|Type
+Property|MessageType
 --------|----
 Command|string
 Id|string
-Type|MessageTypes
+Type|char
 
 `RecMessage` also has a `Header` property which contains the same Command, Id and Type data.
 
-The `Type` property defines which classes handle the message:
+The `MessageType` property defines which classes handle the message:
 
-Type|Send class|Receive class
-----|----------|-------------
-Text|SendTextMessage|RecTextMessage
-Status|SendStatusMessage|RecStatusMessage
-Unicode|SendUnicodeMessage|RecUnicodeMessage
-Xml|SendXmlMessage|RecXmlMessage
-Binary|SendBinaryMessage|RecBinaryMessage
-Filenames|SendFilenamesMessage|RecFilenamesMessage
-Multipart|SendMultipartMessage|RecMultipartMessage
+MessageType|Data|Send class|Receive class
+-----|----|----------|-------------
+T|Text|SendTextMessage|RecTextMessage
+S|Status|SendStatusMessage|RecStatusMessage
+U|Unicode|SendUnicodeMessage|RecUnicodeMessage
+X|Xml|SendXmlMessage|RecXmlMessage
+B|Binary|SendBinaryMessage|RecBinaryMessage
+F|Filenames|SendFilenamesMessage|RecFilenamesMessage
+M|Multipart|SendMultipartMessage|RecMultipartMessage
+
+In addition to these MessageTypes, [custom message types](#CustomMessages) can also be defined for an application.
 
 ## Text Messages
 
@@ -43,6 +45,8 @@ Properties of `SendTextMessage` and `RecTextMessage`:
 Property|Type
 --------|----
 Text|String
+
+`RecTextMessage` also has a `Lines` property that gets the text as a set of lines. 
 
 To send a bare command, with no data, just create a `SendTextMessage` without any text, e.g. `new SendTextMessage("QuickMarch")`.
 
@@ -86,5 +90,48 @@ Multipart messages allow multiple items of data to be sent in a single message. 
 
 When file contents are sent and received, streams are used so that entire file contents do not need to be assembled in memory. When binary data is sent and received, it can be managed as a stream or as an array of bytes, depending on convenience and the amount of data.
 
+## Custom Messages <a href="CustomMessages"></a>
 
+You can create your own message types by overriding `SendMessage` and `RecMessage`. You need to override the `MessageType` property in each of them with a character to identify your message type. This cannot be the same as any of the built in ones. The message type is not case sensitive, so you could create one with 't', which would be distinct from 'T'.
 
+For the Send you need to also override the `SendData` method by writing your data to the stream passed into the method.
+
+The Receive is a little more complicated. You have to provide a constructor that accepts a `RecMessageHeader` and a `Stream` as parameters. You should call the base constructor with the same parameters. The Stream will be accessible later in the protected `Stream` property. You should add methods and properties to access the data in the stream.
+
+To have the receive message object created when a message is received you also need to register the Custom Message type by adding it to `RecMessage.CustomMessages`. This is a static dictionary, not specific to any particular server or client in the application.
+
+For example, you may want to create a message type that zips up binary data before sending, and unzips it when the message is received. This could have the Message Type 'Z'.
+
+The send message class could be:
+~~~C#
+public class SendZipMessage : SendMessage {
+    private Stream _inStream;
+
+    public SendZipMessage(string command, Stream stream) : base() {
+        Command = command;
+        _inStream = stream;
+    }
+
+    protected override char MessageType => 'Z';
+
+    protected override void SendData(Stream stream) {
+        var zs = new GZipStream(stream, CompressionMode.Compress);
+        _inStream.CopyTo(zs);
+    }
+}
+~~~
+and the corresponding receive message class:
+~~~C#
+public class RecZipMessage : RecMessage {
+	public RecZipMessage(RecMessageHeader header, Stream stream) : base(header, stream) { }
+
+	public Stream GetDataStream() {
+		return new GZipStream(Stream, CompressionMode.Decompress);
+	}
+}
+~~~
+A call to register the message type should be added before it is used for the first time.
+~~~C#
+RecMessage.CustomMessages.Add('Z', typeof(RecZipMessage));
+~~~
+Only the application receiving the messages needs to register them.

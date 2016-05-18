@@ -4,7 +4,7 @@ The library includes a couple of classes, `DiscoverServer` and `DiscoverClient`,
 
 The `DiscoverServer` broadcasts a UDP packet to the entire LAN containing the name of the service. The `DiscoverClient` waits for a packet containing the name of the service it wants and obtains the IP Address from the packet's end point.
 
-At the server end, just creating a `DiscoverServer` object is sufficient. At the client end, calling `FindService` is sufficient. As an example, the server end of the MobileDMX app running on an Android tablet has:
+At the server end, just creating a `DiscoverServer` object is sufficient. At the client end, calling `FindService` is sufficient. As an example, the server end of the [MobileDMX app](http://mobiledmx.com) running on an Android tablet or iPad has:
 ```C#
 public class MdmxServer : Server {
 	private DiscoverServer _discover;
@@ -23,13 +23,13 @@ public class MdmxServer : Server {
 ```
 This allows a PC client to connect to the server using something like:
 ```C#
-	DiscoverClient c = new DiscoverClient(port);
-	var sep = await c.FindServiceAsync("MobileDMX");
-	if (sep == null) throw new NoServerFoundException();
-	using (var client = new Client(sep)) {
-		if (!client.Open()) throw new OpenConnectionFailedException();
-		...
-	}
+DiscoverClient c = new DiscoverClient(port);
+var sep = await c.FindServiceAsync("MobileDMX");
+if (sep == null) throw new NoServerFoundException();
+using (var client = new Client(sep)) {
+	if (!client.Open()) throw new OpenConnectionFailedException();
+	...
+}
 ```
 The default time that the client will wait for a reply is 5 seconds. This can be modified by setting the `Timeout` property (in millisecs). Setting it to zero will wait indefinitely.
 

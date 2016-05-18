@@ -1,8 +1,10 @@
 # Messages format #
 
+**NB** You don't need to understand the underlying format in order to use the library. 
+
 Messages always contain a header of 2 lines of text (terminated by lf or crlf) in UTF-8 followed by data. The format of the data depends on the message type char.
 
-The entire message packet is wrapped within 2 identical delimiter lines.
+The entire message packet is wrapped within 2 identical delimiter lines, randomly generated for each packet.
 
 ## Header ##
 
@@ -17,6 +19,8 @@ X|XML document
 B|Binary data
 F|A list of filenames
 M|Multipart data
+
+Custom Message types can also be created, in which case the message type is any character other than these. 
 
 The remainder of the first line is an optional session identifier. If generated and sent by the server, this may be included in subsequent requests sent by the client and responses from the server.
 
