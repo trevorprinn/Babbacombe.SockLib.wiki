@@ -135,3 +135,5 @@ A call to register the message type should be added before it is used for the fi
 RecMessage.CustomMessages.Add('Z', typeof(RecZipMessage));
 ~~~
 Only the application receiving the messages needs to register them.
+
+**NB A future version of the library will use 'P' (for Ping) as an internal message type, so that will not then be available.**  
