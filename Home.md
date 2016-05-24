@@ -1,6 +1,6 @@
 # SockLib
 
-Socklib is a .net 4.5 dll that manages data and file transfer transactions between a client and a server. The library is used at both the server and client side. There is also a Xamarin/Android build that allows an Android device to act as either the client or server. An iOS version will also be released soon.
+Socklib is a .net 4.5 dll that manages data and file transfer transactions between a client and a server. The library is used at both the server and client side. There are also Xamarin/Android and Xamarin/iOS builds that allow devices to act as either the client or server.
 
 In Transaction mode, each transaction consists of a request message sent by the client, and a reply message sent back from the server. This operation is similar to that of an Ajax transaction between a Web client and server.
 
