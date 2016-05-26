@@ -104,6 +104,8 @@ For example, you may want to create a message type that zips up binary data befo
 
 The send message class could be:
 ~~~C#
+using ICSharpCode.SharpZipLib.GZip;
+...
 public class SendZipMessage : SendMessage {
     private Stream _inStream;
 
@@ -115,18 +117,23 @@ public class SendZipMessage : SendMessage {
     protected override char MessageType => 'Z';
 
     protected override void SendData(Stream stream) {
-        var zs = new GZipStream(stream, CompressionMode.Compress);
-        _inStream.CopyTo(zs);
+        using (var zs = new GZipOutputStream(stream)) {
+            zs.IsStreamOwner = false;
+            _inStream.CopyTo(zs);
+            zs.Finish();
+        }
     }
 }
 ~~~
 and the corresponding receive message class:
 ~~~C#
+using ICSharpCode.SharpZipLib.GZip;
+...
 public class RecZipMessage : RecMessage {
 	public RecZipMessage(RecMessageHeader header, Stream stream) : base(header, stream) { }
 
 	public Stream GetDataStream() {
-		return new GZipStream(Stream, CompressionMode.Decompress);
+        return new GZipInputStream(Stream);
 	}
 }
 ~~~
