@@ -143,4 +143,4 @@ RecMessage.CustomMessages.Add('Z', typeof(RecZipMessage));
 ~~~
 Only the application receiving the messages needs to register them.
 
-**NB A future version of the library will use 'P' (for Ping) as an internal message type, so that will not then be available.**  
+**NB A future version of the library will use '@' as a message type for internal management (for facilities like automatic ping and encryption), so that will not then be available.**  
