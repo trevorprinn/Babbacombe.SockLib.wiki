@@ -84,3 +84,36 @@ bool handled = client.CallHandler(reply);
 ```
 
 The other is to set the client's `AutoHandle` property to `true` (it is `false` by default). This will call any handler that has been set up for the reply automatically during the transaction. After any `Transaction()` call has completed the client's `AutoHandled` property is set to `true` if the reply has been handled, and `false` otherwise. The `AutoHandle` and `AutoHandled` properties are not used in Listening mode.  
+
+## Asynchronous Handlers
+
+The handlers described above are called on the thread that manages receipt of messages. In Listening mode, when using pings, a handler that takes a long time to run can cause the far end to not receive replies to its pings in time, and thus make it close the connection. When used in this mode, both the client and the server should use Asynchronous handlers for messages that could take more than, say, half the ping timeout period to process.
+
+Asynchronous handlers are the same as synchronous handlers except that the return value is always an untyped `Task`. This means that if the server wants to send a reply to a client message in a handler it must use `SendMessage`, as it cannot return a message to be sent automatically. Like synchronous handlers, asynchronous handlers can be typed. They are added by calling `AddAsync`, rather than `Add`, on the handlers connection.  
+
+An example of an asynchronous handler on a server:
+
+```C#
+...
+	Server server = new Server(9000);
+	server.Handlers.AddAsync<RecBinaryMessage>("Process", longJob);
+...
+private Task longJob(ServerClient client, RecBinaryMessage msg) {
+	doTonsOfProcessing(msg.Stream);
+	return null;
+}
+```
+and another on a client, this time including some async processing:
+```C#
+...
+	Client client = new Client(..., Client.Modes.Listening);
+	client.Handlers.AddAsync<RecTextMessage>("GetInfo", sendInfoToServer);
+...
+private async Task sendInfoToServer(Client client, RecTextMessage msg) {
+	foreach (var line in msg.Lines) {
+		var info = await gatherInfo(line);
+		if (info != null) client.SendMessage(packageup(info));
+	}
+}
+```
+**Note: Asynchronous handlers should never be used for handling transactional messages in a server.**

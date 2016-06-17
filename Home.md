@@ -94,6 +94,22 @@ A client set to run in Listening mode cannot send Transactions. Instead, it send
 
 A server handles the messages from a client in Listening mode in the same way as in Transaction mode, but does not have to set a Reply (if it does, it will be sent to the client).
 
+## Pings
+
+In Listening mode the client and server will, by default, automatically ping each other periodically to ensure that the other end of the connection is still open and reachable. This is managed within the library and doesn't require any message handling by the application. This facility has been included to ensure that a client and server can respond quickly if the connection is lost, rather than waiting a much longer period for a network timeout to occur, for example. It also allows them to respond if, for example, a network cable becomes disconnected; something which could otherwise not easily be determined. 
+
+When a ping timeout occurs (i.e. the other end of the connection does not reply in time) the connection is dropped, and a ConnectionLost event is raised by the Client. At the Server end, the Server Client is closed and removed, as though it had disconnected.
+
+The Ping parameters are set at the client end, and must be set before putting the client into Listening mode (normally after creating it but before opening it). The ping parameters are:
+
+Property|Type|Meaning|Default
+--------|-----|--------|------
+SendPings|bool|Whether to send pings to the server (and whether the server should send its own pings)|true
+PingInterval|int|How often to send pings (in millisecs)|500
+PingTimeout|int|The timeout period to wait for a reply|2000
+
+When using Pings it is vital to ensure, at both ends, that the thread receiving the messages does not get blocked for too long while processing a message. See the Asynchronous Handlers section of the [Handlers](Handlers) page for more information on how to deal with this.
+
 ## Deriving classes
 
 Classes can be derived from `Client` and `Server` to handle events or add application specific functionality. The same is true of the messages sent, which are themselves derived from `SendMessage`. Custom message types can also be defined by overriding `SendMessage` and `ReceiveMessage` to define a new message type, and registering the new `ReceiveMessage` class.
