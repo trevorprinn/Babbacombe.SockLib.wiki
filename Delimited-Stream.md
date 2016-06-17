@@ -52,7 +52,7 @@ To cope with this, the `DelimitedStream` class also has `GetOverrun()` and `Push
 
 This must be done when `inner` is Disposed of and, obviously, before the next inner stream is created. `outer` will first send data from this overrun data before any other data from the stream it is wrapping. If there were several more inner streams to be read, overrun data might be pushed back several times, so `PushbackOverrun()` ensures that data is pushed to the start of the buffer it uses for this.
 
-This pushback mechanism is handled automatically when one `DelimitedStream` is nested within another (the `Dispose` method checks whether the wrapped stream is a `DelimitedStream` and pushes back automatically if it is). The methods are public in case `DelimitedStream` is ever used as part of another stream mechanism. Calling them explicitly when the objects are handling it automatically is not a problem, just a waste of time.
+This pushback mechanism is handled automatically when one `DelimitedStream` is nested within another (the `Dispose` method checks whether the wrapped stream is a `DelimitedStream` and pushes back automatically if it is). The methods are public so the `DelimitedStream` can be used as part of another stream mechanism (in the library it is a wrapper around the network stream, so these methods are used to allow the next "packet's" data to be pushed back). Calling them explicitly when the objects are handling it automatically is not a problem, just a waste of time.
 
 ## async operation
 
