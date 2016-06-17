@@ -95,7 +95,7 @@ When file contents are sent and received, streams are used so that entire file c
 
 Internal messages are used to send information that is shared internally by the server and client. Examples are the ping and ping reply messages, and messages that tell the server the mode that a client is in. They cannot be seen, sent or processed outside of the library. In a future version they will also be used to set up and manage encryption. 
 
-## Custom Messages <a href="CustomMessages"></a>
+## Custom Messages <a name="CustomMessages"></a>
 
 You can create your own message types by overriding `SendMessage` and `RecMessage`. You need to override the `MessageType` property in each of them with a character to identify your message type. This cannot be the same as any of the built in ones. The message type is not case sensitive, so you could create one with 't', which would be distinct from 'T'.
 
