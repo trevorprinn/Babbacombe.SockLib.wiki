@@ -1,5 +1,7 @@
 # Delimited Streams
 
+**NB** Delimited Streams are internal to the library. You don't need to understand them in order to use the library.
+
 The `DelimitedStream` class is a read only stream that reads up to, but not including, a delimiter and stops. It is always a wrapper around an existing stream, normally a network stream, and handles its own buffering internally.
 
 The delimiter is the first line read by the stream, which is not returned by it, and data is then returned until a line starting with the delimiter is reached. It does not return the terminating delimiter, but reads the wrapped stream to the end of the line.
