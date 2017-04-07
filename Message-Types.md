@@ -29,7 +29,7 @@ F|Filenames|SendFilenamesMessage|RecFilenamesMessage
 M|Multipart|SendMultipartMessage|RecMultipartMessage
 @|Internal|Not applicable|Not applicable
 
-In addition to these MessageTypes, [custom message types](#CustomMessages) can also be defined for an application.
+In addition to these MessageTypes, [custom message types](Custom Message Types) can also be defined for an application.
 
 ## Text Messages
 
@@ -93,58 +93,4 @@ When file contents are sent and received, streams are used so that entire file c
 
 ## Internal Messages
 
-Internal messages are used to send information that is shared internally by the server and client. Examples are the ping and ping reply messages, and messages that tell the server the mode that a client is in. They cannot be seen, sent or processed outside of the library. In a future version they will also be used to set up and manage encryption. 
-
-## Custom Messages <a name="CustomMessages"></a>
-
-You can create your own message types by overriding `SendMessage` and `RecMessage`. You need to override the `MessageType` property in each of them with a character to identify your message type. This cannot be the same as any of the built in ones. The message type is not case sensitive, so you could create one with 't', which would be distinct from 'T'.
-
-For the Send you need to also override the `SendData` method by writing your data to the stream passed into the method.
-
-The Receive is a little more complicated. You have to provide a constructor that accepts a `RecMessageHeader` and a `Stream` as parameters. You should call the base constructor with the same parameters. The Stream will be accessible later in the protected `Stream` property. You should add methods and properties to access the data in the stream.
-
-To have the receive message object created when a message is received you also need to register the Custom Message type by adding it to `RecMessage.CustomMessages`. This is a static dictionary, not specific to any particular server or client in the application.
-
-For example, you may want to create a message type that zips up binary data before sending, and unzips it when the message is received. This could have the Message Type 'Z'.
-
-The send message class could be:
-~~~C#
-using ICSharpCode.SharpZipLib.GZip;
-...
-public class SendZipMessage : SendMessage {
-    private Stream _inStream;
-
-    public SendZipMessage(string command, Stream stream) : base() {
-        Command = command;
-        _inStream = stream;
-    }
-
-    protected override char MessageType => 'Z';
-
-    protected override void SendData(Stream stream) {
-        using (var zs = new GZipOutputStream(stream)) {
-            zs.IsStreamOwner = false;
-            _inStream.CopyTo(zs);
-            zs.Finish();
-        }
-    }
-}
-~~~
-and the corresponding receive message class:
-~~~C#
-using ICSharpCode.SharpZipLib.GZip;
-...
-public class RecZipMessage : RecMessage {
-	public RecZipMessage(RecMessageHeader header, Stream stream) : base(header, stream) { }
-
-	public Stream GetDataStream() {
-        return new GZipInputStream(Stream);
-	}
-}
-~~~
-A call to register the message type should be added before it is used for the first time.
-~~~C#
-RecMessage.CustomMessages.Add('Z', typeof(RecZipMessage));
-~~~
-Only the application receiving the messages needs to register them.
-  
+Internal messages are used to send information that is shared internally by the server and client. Examples are the ping and ping reply messages, and messages that tell the server the mode that a client is in. They cannot be seen, sent or processed outside of the library. Internal messages are also used to set up and manage encryption. 
