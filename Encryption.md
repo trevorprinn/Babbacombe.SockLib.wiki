@@ -22,11 +22,11 @@ using (var client = new Client("example.com", 10001, Modes.Transaction, true)) {
 If `UsingCryto` is `true` after the `Open()` call, all further messages in both directions will be encrypted (the initial key negotiation managed by the library is not encrypted, of course), otherwise all messages will be sent as normal without encryption.
 
 ## Speed
-The encryption cypher being used is not fast. If large amounts of data are being sent the transfer could take around a bit more than half as long again. On the other hand, because the message formats use delimiters, rather than requiring the length of data to always be specified by the application in advance, the library itself isn't exactly built for speed, but for convenience and ease of use.  
+The encryption cypher being used is not especially fast. If large amounts of data are being sent the transfer could take around a bit more than half as long again. On the other hand, because the message formats use delimiters, rather than requiring the length of data to always be specified by the application in advance, the library itself isn't exactly built for speed, but for convenience and ease of use.  
 
 ## Key Negotiation
 
-**NB** To use the supplied encryption you don't need to know any more than that. These further notes just explain roughly how it works.
+**NB** To use the supplied encryption you don't need to know any more than that. These further notes just explain roughly how it works, and ways to increase the encryption strength.
 
 The messages are encrypted using a symmetric key. Both ends need to know this key, but it obviously can't be communicated between them in the clear. It would be possible to implement it by hard coding the key into the applications containing the clients and server, or reading it from a file at both ends, but this would be annoying and prone to attack.
 
@@ -43,15 +43,20 @@ Now that both ends have the same key, they can use it to encrypt the messages be
 ## Security
 The library doesn't provide the highest possible level of security, but very large amounts of data, on the order of 2^48 bits (around a quarter of a petabyte) would need to be sent on one connection using one key for it to be feasible to crack it in a reasonable time.
 
-If an attacker knew what the plaintext being sent was, they could modify it in a predictable way by XORing their changes to the cyphertext en route, but they would already need to have a lot of information about the plaintext to do anything useful with that. 
+If an attacker knew what the plaintext being sent was, they could modify it in a predictable way by XORing their changes to the cyphertext en route, but they would already need to have a lot of information about the plaintext to do anything useful with that.
+
+Of course, the default delimiters contain a lot of known plaintext (starting with all those dashes, followed by a known length of GUID), which makes it easy to work out most of the initial key, so to provide serious cryptographic strength they should instead be a sequence of random bytes (the default delimiters are useful for debugging, making it easy to see what is being sent and received). The delimiter format can be changed by providing an object implementing `IDelimGen` to the static `DelimGen` property of `SendMessage`. As well as the `DefaultDelimGen` class, which it is set to use by default, the `RandomDelimGen` class is also available. This can provide random delimiters of up to any length (they aren't a set length because `0x0A` and `0x0D` bytes have to be removed), with a default of 64 bytes. Any other implementation of `IDelimGen` can be provided, as long as it produces a set of bytes that are incredibly unlikely to appear in the data, and the set does not include `0x0A` or `0x0D` ('\n' and '\r'). To use the provided random generator just add this anywhere in the client and server applications before sending any messages:
+~~~C#
+SendMessage.DelimGen = new RandomDelimGen();
+~~~
 
 There is a possible man in the middle attack on the initial key negotiation, as there is no way for either end to be absolutely certain it is not communicating through a 3rd party that has sent its own public keys to each of them, generated 2 SHA512 keys and is decrypting and re-encrypting the messages as they pass through. The way to prevent that would be to use SSL instead, but that would involve all the faff of setting up certificates.
 
-The library provides a high level of security for almost every practical situation, and if you needed higher you would already have your own team of cryptographers.
+When using `RandomDelimGen`, the library should provide a high level of security for almost every practical situation, and if you needed higher you would already have your own team of cryptographers.
 
 ## CryptoStream class
-Internally, the library uses its own CryptoStream implementation, rather than the one supplied in System.Security.Cryptography. The .net implementation is designed for use with block cyphers, whereas the library is effectively using a stream cypher, and also seems to assume that the underlying stream will be closed at the end of the message.
+Internally, the library uses its own `CryptoStream` implementation, rather than the one supplied in `System.Security.Cryptography`. The .net implementation is designed for use with block cyphers, whereas the library is effectively using a stream cypher, and also seems to assume that the underlying stream will be closed at the end of the message.
 
-If the standard class is used the Read call on it will never return, because the underlying NetworkStream will still be open, and it doesn't seem to know that it has reached the end of a data packet. The Tribble cypher is a stream cypher (actually a block cypher with a block length of 1), and so the CryptoStream would ideally treat every byte as a block and send it through as soon as it is ready, but doesn't (some people think this is by design, others that it is a bug - I don't know).
+If the standard class is used the `Read` call on it will never return, because the underlying `NetworkStream` will still be open, and it doesn't seem to know that it has reached the end of a data packet. The Tribble cypher is a stream cypher (actually a block cypher with a block length of 1), and so the `CryptoStream` would ideally treat every byte as a block and send it through as soon as it is ready, but doesn't (some people think this is by design, others that it is a bug - I don't know).
 
-The CryptoStream class in the library does read whatever is ready, transforms it, and returns immediately from a Read call if there is any data available on the stream. 
+The `CryptoStream` class in the library does read whatever is ready in the network stream, transforms it, and returns immediately from a `Read` call if there is any data available on the stream. It is not a general replacement for `System.Security.Cryptography.CryptoStream`, which contains a lot of other facilities; it is just sufficient for its use in this library.

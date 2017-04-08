@@ -4,7 +4,7 @@ Socklib is a .net 4.5 dll that manages data and file transfer transactions betwe
 
 In Transaction mode, each transaction consists of a request message sent by the client, and a reply message sent back from the server. This operation is similar to that of an Ajax transaction between a Web client and server.
 
-The library can also be used to set up non-transactional client/server communication (Listening mode), where messages can be sent between the two asynchronously.
+The library can also be used to set up non-transactional client/server communication (Listening mode), where messages can be sent between the two asynchronously, i.e. either end can send messages to the other at any time. The Server can also broadcast messages to all clients in Listening mode.
 
 ## Messages
 
@@ -20,7 +20,7 @@ Binary|Sending binary data.
 Filenames|Sending a list of filenames to be retrieved (automatically by the server).
 Multipart|Sending multiple sets of text, binary and/or file contents.
 
-Custom message types can also be defined.
+[[Custom Message Types]] (e.g. for Zipped or JSON data) can also be defined.
 
 All messages contain header data with these fields:
 
