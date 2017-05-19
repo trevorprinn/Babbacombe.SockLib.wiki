@@ -17,7 +17,7 @@ the delimited stream would return the lines "xyz" and "123456789". Note that the
 
 The delimiter lines should include a GUID, or something similarly unique, to reduce the probability that the data includes the delimiter to an infinitesimal value.
 
-A `DelimitedStream` can cope with either `crlf` or `lf` line termination.
+A `DelimitedStream` requires `lf` characters to delimit the delimiter.
 
 The stream has a `ReadLine()` method that allows it to be used as a text stream, but also `Read()` and `ReadByte()` methods that allow it to be used for binary data. It is possible to read several lines as text from the start of the stream, then switch to reading binary.
 

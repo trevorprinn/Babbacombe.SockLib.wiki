@@ -40,11 +40,11 @@ and the corresponding receive message class:
 using ICSharpCode.SharpZipLib.GZip;
 ...
 public class RecZipMessage : RecMessage {
-	public RecZipMessage(RecMessageHeader header, Stream stream) : base(header, stream) { }
+    public RecZipMessage(RecMessageHeader header, Stream stream) : base(header, stream) { }
 
-	public Stream GetDataStream() {
+    public Stream GetDataStream() {
         return new GZipInputStream(Stream);
-	}
+    }
 }
 ~~~
 A call to register the message type should be added before it is used for the first time.
@@ -55,7 +55,7 @@ Only the application receiving the messages needs to register them.
 
 ## JSON Messages
 
-Another facility that might be useful is that to send and receive messages in JSON format, perhaps automatically creating the JSON from a model, and recreating that model at the receiver. This was noit built in to the library because it would require a reference to the Newtonsoft.Json library, which might not be used in some applications. However, it is easy to add it to the application and register it as a custom message type.
+Another facility that might be useful is that to send and receive messages in JSON format, perhaps automatically creating the JSON from a model, and recreating that model at the receiver. This was not built in to the library because it would require a reference to the Newtonsoft.Json library, which might not be used in some applications. However, it is easy to add it to the application and register it as a custom message type.
 
 First, add a reference in your application to the Newtonsoft.Json library via NuGet.
 
